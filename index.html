@@ -2342,7 +2342,7 @@ button,.btn,.menu-btn,.pos-action,.logout,.tab{font-size:15px}
       .paper-80 .header{gap:7px;padding-bottom:8px;border-bottom:2px solid #111;align-items:center}.paper-80 .logo{width:46px;height:46px;padding:2px;border:0;border-radius:4px}.paper-80 .brand{min-width:0;flex:1}.paper-80 .brand h1{font-size:17px;line-height:1.15;margin:0 0 4px;color:#000;font-weight:900;overflow-wrap:anywhere}.paper-80 .brand p{font-size:10px;line-height:1.25;margin:2px 0;color:#111;overflow-wrap:anywhere}
       .paper-80 .tag{font-size:9px;margin-top:5px;padding:3px 6px;border-radius:2px;background:#eee;color:#000;letter-spacing:.04em}
       .paper-80 .meta{grid-template-columns:1fr 1fr;gap:6px 8px;padding:7px 0;margin:8px 0;border-radius:0;border-bottom:1px dashed #555;background:#fff;font-size:10px;line-height:1.25}.paper-80 .meta span{font-size:9px;color:#333}.paper-80 .meta b{font-size:10px;color:#000;overflow-wrap:anywhere}
-      .paper-80 table{margin-top:7px;width:100%;table-layout:fixed;border-collapse:collapse}.paper-80 th{font-size:10px;padding:6px 3px;background:#222;color:#fff}.paper-80 td{font-size:10px;line-height:1.25;padding:7px 3px;border-bottom:1px solid #bbb;color:#000}.paper-80 .totals{max-width:100%;margin-top:9px}
+      .paper-80 table{margin-top:7px;width:100%;table-layout:fixed;border-collapse:collapse;border-spacing:0}.paper-80 th{font-size:9px;line-height:1.2;padding:6px 2px;background:#222;color:#fff;white-space:normal}.paper-80 td{font-size:9px;line-height:1.3;padding:7px 2px;border-bottom:1px solid #bbb;color:#000;vertical-align:top}.paper-80 td:nth-child(2){text-align:center}.paper-80 td:nth-child(3),.paper-80 td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}.paper-80 .totals{max-width:100%;margin-top:9px}
       .paper-80 .totals div{font-size:11px;padding:4px 1px;color:#000}.paper-80 .totals b{font-weight:800}.paper-80 .grand{font-size:17px!important;font-weight:900;border-top:2px solid #000;margin-top:6px;padding-top:8px!important;color:#000}.paper-80 .bottom{margin-top:10px;padding-top:8px;gap:7px;border-top:1px dashed #555}
       .paper-80 .thanks{font-size:12px;color:#000;font-weight:900}.paper-80 .foot{font-size:9px;color:#222;line-height:1.3;overflow-wrap:anywhere}
       .paper-80 .bottom{flex-direction:column;align-items:center;text-align:center;gap:7px}
@@ -2356,7 +2356,7 @@ button,.btn,.menu-btn,.pos-action,.logout,.tab{font-size:15px}
       body[data-paper="80mm"] .sheet{width:80mm;min-width:80mm;max-width:80mm;padding:3mm 3.5mm;margin:0;border:0;box-shadow:none}
       body[data-paper="80mm"] .paper-80 #invoiceQr{width:58px;height:58px}}
       </style></head><body data-paper="A4"><div class="toolbar">
-      <label for="paperSize">Print size</label><select id="paperSize"><option value="A4">A4 Invoice</option><option value="80mm">80mm Thermal Receipt</option></select>
+      <label for="paperSize">Print size</label><select id="paperSize"><option value="A4">A4 Invoice</option><option value="80mm" selected>80mm Thermal Receipt</option></select>
       <button type="button" class="back-pos" onclick="backToPOS()">← BACK TO POS / HOME</button>
       <button type="button" onclick="window.print()">PRINT INVOICE</button></div>
       <main class="sheet"><header class="header">${logo?`<img class="logo" src="${escapeHTML(logo)}" alt="Restaurant logo">`:`<div class="logo" style="display:grid;place-items:center;font-weight:900;color:#c99b27">NAF</div>`}
@@ -2384,7 +2384,13 @@ button,.btn,.menu-btn,.pos-action,.logout,.tab{font-size:15px}
       const size=document.getElementById("paperSize");
       function setPaper(){document.body.dataset.paper=size.value;document.body.classList.toggle("paper-80",size.value==="80mm");}
       size.addEventListener("change",setPaper);setPaper();
-      window.addEventListener("load",()=>{if(window.QRCode){new QRCode(document.getElementById("invoiceQr"),{text:${JSON.stringify(qrPayload)},width:100,height:100,correctLevel:QRCode.CorrectLevel.M});}});
+      window.addEventListener("load",()=>{
+        if(window.QRCode){new QRCode(document.getElementById("invoiceQr"),{text:${JSON.stringify(qrPayload)},width:100,height:100,correctLevel:QRCode.CorrectLevel.M});}
+        // Automatically send the 80mm receipt to the selected Windows printer.
+        // Chrome's --kiosk-printing launch flag is required to suppress its print dialog.
+        setTimeout(()=>{try{window.focus();window.print();}catch(error){console.error("Automatic receipt print failed",error);}},900);
+      });
+      window.addEventListener("afterprint",()=>{setTimeout(()=>window.close(),300);});
       <\/script></body></html>`;
   }
 
