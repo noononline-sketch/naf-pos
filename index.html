@@ -591,7 +591,25 @@ button,.navitem,.category-chip,.menu-btn,.logout,.pos-action{
   body.admin-printing .admin-print-target thead th{position:static!important;background:#eef2f7!important}
   body.admin-printing .admin-print-target .admin-print-heading{display:block!important}
   body.admin-printing .admin-print-target .subscription-searchbar{display:none!important}
-}</style>
+}
+/* POS menu photos: circular food thumbnails */
+.product-card img{
+  display:block;
+  width:112px;
+  height:112px;
+  max-width:100%;
+  aspect-ratio:1 / 1;
+  object-fit:cover;
+  border-radius:50%;
+  border:3px solid var(--gold);
+  margin:0 auto 11px;
+  background:#f1f3f7;
+  box-shadow:0 2px 8px #18223512;
+}
+@media(max-width:520px){
+  .product-card img{width:92px;height:92px;}
+}
+</style>
 
 <style id="naf-readable-fonts">
 /* Readability update: larger text across login, dashboard, POS and management pages. */
