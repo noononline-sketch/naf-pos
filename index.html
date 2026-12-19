@@ -2384,11 +2384,23 @@ button,.btn,.menu-btn,.pos-action,.logout,.tab{font-size:15px}
       const size=document.getElementById("paperSize");
       function setPaper(){document.body.dataset.paper=size.value;document.body.classList.toggle("paper-80",size.value==="80mm");}
       size.addEventListener("change",setPaper);setPaper();
-      window.addEventListener("load",()=>{
-        if(window.QRCode){new QRCode(document.getElementById("invoiceQr"),{text:${JSON.stringify(qrPayload)},width:100,height:100,correctLevel:QRCode.CorrectLevel.M});}
-        // Automatically send the 80mm receipt to the selected Windows printer.
-        // Chrome's --kiosk-printing launch flag is required to suppress its print dialog.
-        setTimeout(()=>{try{window.focus();window.print();}catch(error){console.error("Automatic receipt print failed",error);}},900);
+      let receiptPrintStarted = false;
+      window.addEventListener("load", async ()=>{
+        // Keep 80mm selected and prepare QR/logo before sending the receipt to print.
+        size.value = "80mm";
+        setPaper();
+        if(window.QRCode){
+          try { new QRCode(document.getElementById("invoiceQr"),{text:${JSON.stringify(qrPayload)},width:100,height:100,correctLevel:QRCode.CorrectLevel.M}); } catch(error) { console.warn("QR generation skipped",error); }
+        }
+        try { if(document.fonts && document.fonts.ready) await document.fonts.ready; } catch(error) {}
+        const images = Array.from(document.images);
+        await Promise.all(images.map(img => img.complete ? Promise.resolve() : new Promise(resolve => { img.onload=resolve; img.onerror=resolve; })));
+        setTimeout(()=>{
+          if(receiptPrintStarted) return;
+          receiptPrintStarted = true;
+          try { window.focus(); window.print(); }
+          catch(error) { console.error("Automatic receipt print failed",error); }
+        },350);
       });
       window.addEventListener("afterprint",()=>{setTimeout(()=>window.close(),300);});
       <\/script></body></html>`;
@@ -2402,7 +2414,7 @@ button,.btn,.menu-btn,.pos-action,.logout,.tab{font-size:15px}
   }
 
   function printInvoice(invoice) {
-    const printWindow = window.open("", "_blank", "width=900,height=950");
+    const printWindow = window.open("", "_blank", "width=420,height=900");
     if (!printWindow) {
       showAppNotice("Allow pop-ups to preview and print the invoice.");
       return;
@@ -2420,7 +2432,7 @@ button,.btn,.menu-btn,.pos-action,.logout,.tab{font-size:15px}
     }
     if (!cart.length) { showAppNotice("Add at least one menu item before completing a sale."); return; }
     if (!activeRestaurant) { showAppNotice("Restaurant session is not ready. Please sign in again."); return; }
-    const popup = window.open("", "_blank", "width=800,height=900");
+    const popup = window.open("", "_blank", "width=420,height=900");
     const button = $("completeSale");
     button.disabled = true; button.textContent = "SAVING SALE...";
     try {
